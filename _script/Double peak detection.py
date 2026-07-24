@@ -16,7 +16,7 @@ def write_sequences_to_fasta(sequences, output_file):
         SeqIO.write(sequences, output_handle, "fasta")
 
 # Directory of the fasta files
-fasta_file = "../_data/_processed_data/473RT_mafft.fas"
+fasta_file = "../_data/_processed_data/unique473RT_mafft.fas"
 output_file = "../_data/_processed_data/UniqueRT_473_doublepeak_.fas"
 double_peak_sequences = find_double_peak_sequences(fasta_file)
 

@@ -29,7 +29,7 @@ grid.arrange(ph1$gtable, ph2$gtable, ncol = 2)
 dev.off()
 
 
-## 2. Phylogenetic Diversity for Fugure 6
+## 2. Phylogenetic Diversity for Figure 6
 ### 2-1. Load and data preparation
 library(picante)
 community_RT<- readRDS("../_data/_processed_data/community_RT.rds")

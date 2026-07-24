@@ -1081,7 +1081,7 @@ df_d7a_II <- as.data.frame(anova_rda_resultII_d7a)
 df_d7a_II$Model <- "Set II - D7a: Weighted UniFrac"
 
 
-# すべての結果を結合
+# combine all
 table_S6 <- dplyr::bind_rows(
   df_geodis_I,
   df_d4a_I,

@@ -1170,7 +1170,7 @@ create_all_ratio_plots_correct <- function(all_region_stats) {
   }) %>% setNames(names(all_region_stats))
 }
 
-# 実行
+# run
 all_ratio_plots <- create_all_ratio_plots_correct(all_region_stats)
 all_ratio_plots[["Nor"]]  # check Nor plot
 
