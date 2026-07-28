@@ -1,5 +1,5 @@
 Repository for analysis scripts and processed data for the paper:
-"Regional endemism instead of unlimited gene flow: Phylogeography of nivicolous myxomycetes in the mountains of Eurasia" (Ecosphere; manuscript ID ECS25-0940, in press)
+"Regional endemism instead of unlimited gene flow: Phylogeography of nivicolous myxomycetes in the mountains of Eurasia" (Ecosphere; manuscript ID ECS25-0940.R1, in press)
 
 ## Raw and processed data
 
