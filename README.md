@@ -1,51 +1,92 @@
 Repository for analysis scripts and processed data for the paper:
-"Regional endemism instead of unlimited gene flow: Phylogeography of nivicolous myxomycetes in the mountains of Eurasia" (Ecosphere; manuscript ID ECS25-0940, in revision)
+"Regional endemism instead of unlimited gene flow: Phylogeography of nivicolous myxomycetes in the mountains of Eurasia" (Ecosphere; manuscript ID ECS25-0940, in press)
 
-Raw and processed data
+## Raw and processed data
 
-- Raw data (sequences, sample metadata, environmental layers):
-  - Published on Zenodo: https://doi.org/10.5281/zenodo.17447098
-  - Large files (e.g. rasters) are hosted on Zenodo and not included in this repository.
+- Raw data (sequences, sample metadata):
+  - Published on Zenodo: https://doi.org/10.5281/zenodo.17447097
+  - Environmental data (WorldClim bioclimatic variables and ERA5-Land snow cover) are not included in the Zenodo archive; see the data repository README for download instructions.
 
 - Processed input files included in this repository:
-  - _data/processed_data/
-    - singleton176_mafft.fas
-    - unique473_mafft.fas
+  - `_data/_processed_data/`
+    - `singleton176_mafft.fas`
+    - `unique473_mafft.fas`
   - These are the files used for analyses with the included Python scripts.
 
-Reproduce the analyses
-1. Download the raw data archive from Zenodo (https://doi.org/10.5281/zenodo.17447098) and extract it. The archive contains `01_Raw_Data/`, `02_Processed_Data/`, and `03_Environmental_Data/`.
+## File descriptions
+
+### Scripts (`_script/`)
+
+| File | Description |
+|---|---|
+| `01_data_cleaning_processing.R` | Imports raw specimen data (All_records.csv) via shared utility functions (`utils_ecology_myxo.R`), constructs community matrices at three OTU levels (ribotype, ribogroup, clade), computes beta-diversity matrices (D1–D7), calculates regional endemicity and shared OTU counts, and extracts environmental variables (WorldClim bioclimatic layers and ERA5-Land snow cover) for each study region. Intermediate outputs are saved as RDS files for use by downstream scripts. |
+| `02_basic_statistics.r` | Computes basic diversity statistics, alpha-diversity indices, and rarefied OTU numbers for Table 1 (exported as CSV). Generates main-text figures (Fig. 1B–D sequence coverage, geographic distances, and elevational distributions; Fig. 3D–E nMDS ordination; Fig. 5 accumulation curves) and supplementary figures (Figs. S4, S7, S8, S10–S12 covering RT occurrence patterns, rank-abundance distributions, Michaelis–Menten richness estimation, and latitudinal gradients). Requires outputs from script 01. |
+| `03_geographic_differentiation.r` | Analyzes genetic differentiation patterns within shared clades across regions (Fig. 3A–C) and visualizes the distribution of endemic versus shared ribotypes (Fig. 4). Requires outputs from script 01. |
+| `04_beta_diversity_analysis.r` | Computes UniFrac-based beta-diversity (Fig. S9), phylogenetic diversity metrics (Fig. 6), and distance-decay regression analyses (Fig. 7, Fig. S13, Tables S4–S5). Requires outputs from script 01. |
+| `05_ecological_analysis.r` | Performs correlation analyses among environmental variables (Figs. S2, S3A) and distance-based redundancy analysis (db-RDA) relating community composition to bioclimatic and snow-cover variables (Fig. 8, Table 2, Table S4). Requires outputs from script 01. |
+| `SA_sensitivity_analysis.R` | Performs two sensitivity analyses addressing reviewer concerns: (1) exclusion of Japan TNS herbarium specimens to test for collection bias, and (2) GAP region subsampling (999 iterations, n = 300) to assess the effect of uneven sampling effort. Results are saved in `_results/`. Requires outputs from script 01. Can be run after script 02. |
+| `utils_ecology_myxo.R` | Shared utility functions (e.g., `create_community_matrix()`) used across multiple analysis scripts. |
+| `computational_environment.r` | Scans all analysis scripts for package dependencies (via `renv::dependencies()`, manual lists, and namespace operators) and outputs a summary report (`targeted_computational_environment.txt`) with package versions and R version information. |
+| `Double peak detection.py` | Scans aligned ribotype sequences for IUPAC ambiguity codes (Y, M, K, S, W, R) indicating double peaks in chromatograms. Outputs a FASTA file containing only sequences with detected ambiguities. |
+| `Single_substitution_detect_among_singleton.py` | Identifies singleton ribotypes that differ from any of the 473 unique ribotypes by exactly one nucleotide substitution. Outputs CSV files listing matched sequence pairs and their unique IDs. |
+
+### Processed data (`_data/_processed_data/`)
+
+| File | Description |
+|---|---|
+| `singleton176_mafft.fas` | MAFFT alignment of 176 singleton ribotypes. Used as input for Python singleton analysis scripts. |
+| `unique473_mafft.fas` | MAFFT alignment of all 473 unique 18S rDNA ribotypes. Used as input for phylogenetic tree construction (IQ-TREE) and Python double-peak detection. |
+
+### Results (`_results/`)
+
+| File | Description | Generated by |
+|---|---|---|
+| `SA_GAP_subsampling_summary.csv` | Summary statistics from GAP region subsampling sensitivity analysis (Table S7). | `SA_sensitivity_analysis.R` |
+| `SA_Japan_TNS_endemicity.csv` | Endemicity metrics with/without TNS herbarium specimens from Japan (Table S8). | `SA_sensitivity_analysis.R` |
+
+### Other files
+
+| File | Description |
+|---|---|
+| `renv.lock` | R package dependency lockfile for computational reproducibility (managed by `renv`). |
+| `targeted_computational_environment.txt` | Summary report of the R environment and package versions used in the analyses. Generated by `computational_environment.r`. |
+| `LICENSE.md` | MIT license for the code in this repository. |
+| `DATA_LICENSE` | CC-BY-4.0 license for the data files in this repository. |
+| `CITATION.cff` | Citation metadata for this repository. |
+
+## Reproduce the analyses
+
+1. Download the raw data archive from Zenodo (https://doi.org/10.5281/zenodo.17447097) and extract it. The archive contains `01_Raw_Data/` and `02_Processed_Data/`. Environmental data (WorldClim bioclimatic variables and ERA5-Land snow cover) are not included; see the data repository README for download instructions.
 2. Open R in the project root (where `renv.lock` is) and restore environment:
    - `install.packages("renv")` (if needed)
    - `renv::restore()`
 3. Run scripts in order (exact filenames):
    - `_script/01_data_cleaning_processing.R`
-   - `_script/02_basic_statistics.R`
-   - `_script/03_geographic_differentiation.R`
-   - `_script/04_haplotype_beta_diversity_analysis.R`
-   - `_script/05_species_ecological_analysis.R`
+   - `_script/02_basic_statistics.r`
+   - `_script/03_geographic_differentiation.r`
+   - `_script/04_beta_diversity_analysis.r`
+   - `_script/05_ecological_analysis.r`
    - `_script/SA_sensitivity_analysis.R` (sensitivity analyses; can be run after script 02)
    - Utility functions: `_script/utils_ecology_myxo.R`
 4. Run these scripts at any time to analyse the sequence data with Python:
    - `_script/Double peak detection.py`
    - `_script/Single_substitution_detect_among_singleton.py`
 
-Outputs from the sensitivity analyses are saved in `_results/`:
-- `SA_GAP_subsampling_summary.csv`
-- `SA_Japan_TNS_endemicity.csv`
+## How to cite
 
-How to cite
 - Paper: to be added upon publication.
-- Repository: https://doi.org/10.5281/zenodo.17593131 (this links to all versions; for the specific version, see the Zenodo record)
+- Repository: https://doi.org/10.5281/zenodo.17593130 (this links to all versions; for the specific version, see the Zenodo record)
 
-License
-- Code: MIT (see LICENSE)
-- Data: CC-BY-4.0 (see DATA_LICENSE)
+## License
 
-Zenodo / release notes
-- Create a GitHub release (tag) and Zenodo will mint a new version DOI. Example:
-  ```
-  git tag -a v1.1.0 -m "Revision update for Ecosphere submission"
-  git push origin v1.1.0
-  gh release create v1.1.0 --title "v1.1.0" --notes "Revision update: sensitivity analyses added"
-  ```
+- Code: MIT (see `LICENSE.md`)
+- Data: CC-BY-4.0 (see `DATA_LICENSE`)
+
+## Zenodo / release notes
+
+Create a GitHub release (tag) and Zenodo will mint a new version DOI. Example:
+```
+git tag -a v1.2.0 -m "Data Editor response update"
+git push origin v1.2.0
+gh release create v1.2.0 --title "v1.2.0" --notes "Data Editor response: file-level metadata, folder rename, DATA_LICENSE added"
+```
